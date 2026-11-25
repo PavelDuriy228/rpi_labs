@@ -121,10 +121,6 @@ export function Tariffs({ teacher, courseId, onBook }) {
           </article>
         ))}
       </div>
-      <p className="small muted">
-        Тариф относится к указанному преподавателю. Дату и формат выберите при
-        записи. Учебный проект: платежи не принимаются.
-      </p>
     </section>
   );
 }

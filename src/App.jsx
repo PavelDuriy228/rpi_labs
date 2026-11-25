@@ -187,12 +187,7 @@ export default function App() {
           <a href="#/courses">Дисциплины</a>
           <a href="#/about">О платформе</a>
           <a href="#/requests">Мои записи</a>
-        </div>
-        <p className="small muted footer-note">
-          Учебный проект · React
-          <br />
-          Данные из задания. Без отправки заявок и оплаты.
-        </p>
+        </div>        
       </footer>
       {booking && (
         <BookingDialog
