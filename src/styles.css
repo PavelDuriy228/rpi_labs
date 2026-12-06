@@ -737,6 +737,27 @@ input[type="radio"] {
   margin: 0;
   font-size: 1rem;
 }
+.tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  background: transparent;
+  font-weight: 600;
+}
+.tab:hover,
+.tab[aria-selected="true"] {
+  color: var(--blue);
+}
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--blue);
+}
 .program {
   border: 1px solid var(--line);
   border-radius: 8px;
