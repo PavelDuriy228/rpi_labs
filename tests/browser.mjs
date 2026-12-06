@@ -93,6 +93,29 @@ try {
     await page.locator(".program").first().locator(".topic-list li").count(),
     10,
   );
+  const coursesTab = page.getByRole("tab", { name: "Курсы" });
+  const tariffsTab = page.getByRole("tab", { name: "Тарифы" });
+  const contactsTab = page.getByRole("tab", { name: "Контакты" });
+  const activeTab = () => page.getByRole("tab", { selected: true }).textContent();
+  await coursesTab.focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await activeTab(), "Тарифы");
+  assert.ok(await tariffsTab.evaluate((tab) => tab === document.activeElement));
+  assert.equal(await page.getByRole("tabpanel", { name: "Тарифы" }).isVisible(), true);
+  await page.keyboard.press("End");
+  assert.equal(await activeTab(), "Контакты");
+  assert.ok(await contactsTab.evaluate((tab) => tab === document.activeElement));
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await activeTab(), "Курсы");
+  assert.equal(await page.locator(".program[open]").count(), 1);
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await activeTab(), "Контакты");
+  await page.keyboard.press("Home");
+  assert.equal(await activeTab(), "Курсы");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(":focus").getAttribute("role"), "tabpanel");
+  check("Навигация по вкладкам с клавиатуры и сохранение раскрытой программы");
+
   await go("courses");
   assert.equal(await page.locator(".course-card").count(), 30);
   await go("courses/course-1-1");

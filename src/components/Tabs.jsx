@@ -21,8 +21,35 @@ export function Tabs({ defaultValue, children }) {
   );
 }
 
+function moveTabFocus(event) {
+  const { key, currentTarget, altKey, ctrlKey, metaKey, shiftKey } = event;
+  if (altKey || ctrlKey || metaKey || shiftKey) return;
+  const isArrow = key === "ArrowLeft" || key === "ArrowRight";
+  if (!isArrow && key !== "Home" && key !== "End") return;
+
+  const tabList = currentTarget.closest('[role="tablist"]');
+  if (!tabList) return;
+
+  const tabs = Array.from(tabList.querySelectorAll('[role="tab"]')).filter(
+    (tab) => tab.dataset.tabsId === currentTarget.dataset.tabsId,
+  );
+  const currentIndex = tabs.indexOf(currentTarget);
+  let nextIndex = 0;
+  if (key === "End") {
+    nextIndex = tabs.length - 1;
+  } else if (isArrow) {
+    const direction = key === "ArrowLeft" ? -1 : 1;
+    nextIndex = (currentIndex + direction + tabs.length) % tabs.length;
+  }
+
+  event.preventDefault();
+  tabs[nextIndex].focus();
+}
+
 export function Tab({ value, children }) {
   const { id, activeValue, setActiveValue } = useTabs();
+  const isActive = value === activeValue;
+  const activate = () => setActiveValue(value);
 
   return (
     <button
@@ -30,9 +57,13 @@ export function Tab({ value, children }) {
       className="tab"
       role="tab"
       id={`${id}-tab-${value}`}
+      data-tabs-id={id}
       aria-controls={`${id}-panel-${value}`}
-      aria-selected={value === activeValue}
-      onClick={() => setActiveValue(value)}
+      aria-selected={isActive}
+      tabIndex={isActive ? 0 : -1}
+      onClick={activate}
+      onFocus={activate}
+      onKeyDown={moveTabFocus}
     >
       {children}
     </button>
@@ -49,8 +80,9 @@ export function Panel({ value, children }) {
       id={`${id}-panel-${value}`}
       aria-labelledby={`${id}-tab-${value}`}
       hidden={!isActive}
+      tabIndex={0}
     >
-      {isActive && children}
+      {children}
     </div>
   );
 }
