@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { teachers, money, localDate, validateBooking } from "../lib/catalog.js";
 import { Dialog } from "./UI.jsx";
@@ -72,9 +73,9 @@ export default function BookingDialog({ selection, onClose, onSave }) {
             не отправляется преподавателю, дата не бронируется и оплата не
             проводится.
           </div>
-          <a className="button" href="#/requests" onClick={onClose}>
+          <Link className="button" to="/requests" onClick={onClose}>
             Перейти к моим записям
-          </a>
+          </Link>
         </div>
       ) : (
         <form className="booking-form" onSubmit={submit}>

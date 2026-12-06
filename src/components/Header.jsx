@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 
 const links = [
@@ -27,31 +28,31 @@ export default function Header({ page, requestCount }) {
         className={`navigation ${open ? "is-open" : ""}`}
       >
         {links.map(([path, label]) => (
-          <a
+          <Link
             key={path}
-            href={`#/${path}`}
+            to={`/${path}`}
             aria-current={page === path ? "page" : undefined}
             onClick={() => setOpen(false)}
           >
             {label}
-          </a>
+          </Link>
         ))}
         <div className="extra-nav">
-          <a
-            href="#/courses"
+          <Link
+            to="/courses"
             aria-current={page === "courses" ? "page" : undefined}
             onClick={() => setOpen(false)}
           >
             Курсы
-          </a>
-          <a
-            href="#/requests"
+          </Link>
+          <Link
+            to="/requests"
             aria-current={page === "requests" ? "page" : undefined}
             onClick={() => setOpen(false)}
           >
             Мои записи
             {requestCount > 0 && <span className="count">{requestCount}</span>}
-          </a>
+          </Link>
         </div>
       </nav>
     </header>

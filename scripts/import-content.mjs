@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
-const source = readFileSync(new URL("../task.md", import.meta.url), "utf8");
+const source = readFileSync(new URL("../docs/lecturer-source.md", import.meta.url), "utf8");
 const categories = [
   "Программирование",
   "Биология и медицина",
@@ -90,5 +90,5 @@ writeFileSync(
   JSON.stringify(teachers, null, 2) + "\n",
 );
 console.log(
-  "Импортированы 10 преподавателей, 30 дисциплин, 300 тем и 30 тарифов из task.md.",
+  "Импортированы 10 преподавателей, 30 дисциплин, 300 тем и 30 тарифов из docs/lecturer-source.md.",
 );

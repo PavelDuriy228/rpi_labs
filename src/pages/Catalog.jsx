@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { filterTeachers, filterCourses, money } from "../lib/catalog.js";
 import TeacherCard from "../components/TeacherCard.jsx";
@@ -86,24 +87,24 @@ export default function Catalog({
             <article className="course-card" key={course.id}>
               <span className="tag">{course.teacher.category}</span>
               <h2>
-                <a href={`#/courses/${course.id}`}>{course.title}</a>
+                <Link to={`/courses/${course.id}`}>{course.title}</Link>
               </h2>
               <p>{course.description}</p>
               <p className="small muted">10 тем · Онлайн или очно</p>
-              <a
-                href={`#/lecturers/${course.teacher.id}`}
+              <Link
+                to={`/lecturers/${course.teacher.id}`}
                 className="course-teacher"
               >
                 {course.teacher.name}
-              </a>
+              </Link>
               <div className="card-bottom">
                 <strong>
                   {money(course.teacher.tariffs[0].price)}
                   <span className="small muted"> / 60 мин</span>
                 </strong>
-                <a className="text-link" href={`#/courses/${course.id}`}>
+                <Link className="text-link" to={`/courses/${course.id}`}>
                   Программа
-                </a>
+                </Link>
               </div>
             </article>
           ))}

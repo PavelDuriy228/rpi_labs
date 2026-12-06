@@ -19,9 +19,9 @@ page.on("response", (response) => {
   if (response.status() >= 400)
     errors.push(`${response.status()} ${response.url()}`);
 });
-const base = process.env.TEST_URL || "http://127.0.0.1:5173/";
+const base = new URL(process.env.TEST_URL || "http://127.0.0.1:5173/");
 const go = async (path) => {
-  await page.goto(`${base}#/${path}`);
+  await page.goto(new URL(path, base).href);
   await page.waitForTimeout(150);
 };
 const clickText = (text, exact = true) =>
@@ -45,6 +45,25 @@ try {
     fullPage: true,
   });
   check("Главная, исходные изображения и локальные шрифты");
+
+  const nav = page.getByRole("navigation", { name: "Основная навигация" });
+  await nav.getByRole("link", { name: "О нас", exact: true }).click();
+  await page.waitForURL(new URL("about", base).href);
+  await nav.getByRole("link", { name: "Лекторы", exact: true }).click();
+  await page.waitForURL(new URL("lecturers", base).href);
+  await page.locator(".teacher-card h3 a").first().click();
+  await page.waitForURL(new URL("lecturers/teacher-1", base).href);
+  await page.getByRole("button", { name: "Назад к списку" }).click();
+  await page.waitForURL(new URL("lecturers", base).href);
+  await page.goBack();
+  await page.waitForURL(new URL("lecturers/teacher-1", base).href);
+  await page.reload();
+  await page.getByRole("heading", { name: "Петров Дмитрий Сергеевич", exact: true }).waitFor();
+  await go("#/lecturers/teacher-1");
+  await page.waitForURL(new URL("lecturers/teacher-1", base).href);
+  await go("lecturers/unknown");
+  await page.getByRole("heading", { name: "Страница не найдена" }).waitFor();
+  check("React Router: меню, карточка, возврат, история, прямые и старые ссылки, неизвестный ID");
 
   await go("lecturers");
   assert.equal(await page.locator(".teacher-card").count(), 10);

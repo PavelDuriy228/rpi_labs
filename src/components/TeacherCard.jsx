@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { money, years } from "../lib/catalog.js";
 import { Portrait } from "./UI.jsx";
 
@@ -7,13 +8,13 @@ export default function TeacherCard({ teacher, favorite, onFavorite, onBook }) {
 
   return (
     <article className="teacher-card">
-      <a
-        href={`#/lecturers/${teacher.id}`}
+      <Link
+        to={`/lecturers/${teacher.id}`}
         className="teacher-photo-link"
         aria-label={`Подробнее: ${teacher.name}`}
       >
         <Portrait teacher={teacher} />
-      </a>
+      </Link>
       <div className="teacher-card-body">
         <div className="card-topline">
           <span className="tag">{teacher.category}</span>
@@ -37,14 +38,14 @@ export default function TeacherCard({ teacher, favorite, onFavorite, onBook }) {
           </button>
         </div>
         <h3>
-          <a href={`#/lecturers/${teacher.id}`}>{teacher.name}</a>
+          <Link to={`/lecturers/${teacher.id}`}>{teacher.name}</Link>
         </h3>
         <p className="muted">{years(teacher.experience)} преподавания</p>
         <p className="teacher-education">{teacher.education}</p>
         <ul className="subject-list">
           {teacher.courses.map((course) => (
             <li key={course.id}>
-              <a href={`#/courses/${course.id}`}>{course.title}</a>
+              <Link to={`/courses/${course.id}`}>{course.title}</Link>
             </li>
           ))}
         </ul>

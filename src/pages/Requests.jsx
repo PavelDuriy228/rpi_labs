@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { teachers, money } from "../lib/catalog.js";
 import { EmptyState, Dialog } from "../components/UI.jsx";
@@ -21,7 +22,7 @@ export default function Requests({ requests, onRemove }) {
       {!requests.length ? (
         <EmptyState title="Первый шаг к новым знаниям">
           <span>
-            Пока нет записей. <a href="#/lecturers">Выберите преподавателя</a> и
+            Пока нет записей. <Link to="/lecturers">Выберите преподавателя</Link> и
             подходящую дисциплину.
           </span>
         </EmptyState>
@@ -41,10 +42,10 @@ export default function Requests({ requests, onRemove }) {
                 <div>
                   <span className="tag">Сохранено локально</span>
                   <h2>
-                    <a href={`#/courses/${course.id}`}>{course.title}</a>
+                    <Link to={`/courses/${course.id}`}>{course.title}</Link>
                   </h2>
                   <p>
-                    <a href={`#/lecturers/${teacher.id}`}>{teacher.name}</a>
+                    <Link to={`/lecturers/${teacher.id}`}>{teacher.name}</Link>
                   </p>
                   <p className="muted">
                     {new Date(`${request.date}T12:00:00`).toLocaleDateString(

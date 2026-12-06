@@ -5,7 +5,6 @@ import {
   courses,
   filterTeachers,
   filterCourses,
-  parseRoute,
   validateBooking,
   years,
 } from "../src/lib/catalog.js";
@@ -52,12 +51,7 @@ test("сортировка не изменяет исходный порядок
   assert.equal(teachers[0].id, "teacher-1");
 });
 
-test("маршруты и склонения стажа", () => {
-  assert.deepEqual(parseRoute("#/courses/course-1-2"), {
-    page: "courses",
-    id: "course-1-2",
-  });
-  assert.deepEqual(parseRoute(""), { page: "", id: "" });
+test("склонения стажа", () => {
   assert.equal(years(11), "11 лет");
   assert.equal(years(12), "12 лет");
   assert.equal(years(21), "21 год");

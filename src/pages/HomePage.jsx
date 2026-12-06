@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { teachers, years } from "../lib/catalog.js";
 import TeacherCard from "../components/TeacherCard.jsx";
 import { SectionHeading } from "../components/UI.jsx";
@@ -176,7 +177,7 @@ export function FAQ() {
   );
 }
 
-export default function Home({ favorites, onFavorite, onBook }) {
+export default function HomePage({ favorites, onFavorite, onBook }) {
   return (
     <>
       <section className="hero" aria-label="Знакомство с преподавателями">
@@ -193,9 +194,9 @@ export default function Home({ favorites, onFavorite, onBook }) {
             Наши лекторы — признанные специалисты в своих областях, готовые
             делиться опытом и знаниями.
           </h1>
-          <a className="hero-link" href="#/lecturers">
+          <Link className="hero-link" to="/lecturers">
             НАЙТИ ЛЕКТОРА
-          </a>
+          </Link>
         </div>
       </section>
       <About />
@@ -205,9 +206,9 @@ export default function Home({ favorites, onFavorite, onBook }) {
           label="Люди, у которых хочется учиться"
           title="Познакомьтесь с лекторами"
         >
-          <a className="text-link" href="#/lecturers">
+          <Link className="text-link" to="/lecturers">
             Все 10 преподавателей
-          </a>
+          </Link>
         </SectionHeading>
         <div className="teacher-grid">
           {[teachers[0], teachers[6], teachers[8]].map((teacher) => (
@@ -231,9 +232,9 @@ export default function Home({ favorites, onFavorite, onBook }) {
             выбора эксперта.
           </p>
         </div>
-        <a className="button" href="#/lecturers">
+        <Link className="button" to="/lecturers">
           Подобрать преподавателя
-        </a>
+        </Link>
       </section>
       <FAQ />
     </>

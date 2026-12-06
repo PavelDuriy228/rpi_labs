@@ -64,11 +64,6 @@ export function filterCourses({ query = "", category = "" } = {}) {
   );
 }
 
-export function parseRoute(hash) {
-  const [page = "", id = ""] = hash.replace(/^#\/?/, "").split("/");
-  return { page, id };
-}
-
 export function localDate() {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;

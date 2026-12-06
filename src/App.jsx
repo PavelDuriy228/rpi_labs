@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
-import Header from "./components/Header.jsx";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import Layout from "./components/Layout.jsx";
 import BookingDialog from "./components/BookingDialog.jsx";
-import Home, { About, Partners, FAQ } from "./pages/Home.jsx";
+import HomePage from "./pages/HomePage.jsx";
+import LecturersPage from "./pages/LecturersPage.jsx";
+import AboutPage from "./pages/AboutPage.jsx";
+import PartnersPage from "./pages/PartnersPage.jsx";
 import Catalog from "./pages/Catalog.jsx";
-import { TeacherDetails, CourseDetails, NotFound } from "./pages/Details.jsx";
+import LecturerDetailPage from "./pages/LecturerDetailPage.jsx";
+import { CourseDetails, NotFound } from "./pages/Details.jsx";
 import Requests from "./pages/Requests.jsx";
-import { parseRoute, teachers } from "./lib/catalog.js";
+import { teachers } from "./lib/catalog.js";
 import {
   readList,
   writeList,
@@ -35,42 +40,28 @@ function loadRequests() {
 }
 
 export default function App() {
-  const [route, setRoute] = useState(() => parseRoute(window.location.hash));
+  const { pathname, hash, key } = useLocation();
+  const legacyPath =
+    pathname === "/" && /^#\/(?!\/)[a-z0-9/-]*$/i.test(hash)
+      ? hash.slice(1)
+      : null;
   const [favorites, setFavorites] = useState(loadFavorites);
   const [requests, setRequests] = useState(loadRequests);
   const [booking, setBooking] = useState(null);
   const [storageError, setStorageError] = useState("");
   useEffect(() => {
-    function changeRoute() {
-      setRoute(parseRoute(window.location.hash));
-      setBooking(null);
-    }
     function syncStorage(event) {
       if (event.key === REQUESTS_KEY || event.key === null)
         setRequests(loadRequests());
       if (event.key === FAVORITES_KEY || event.key === null)
         setFavorites(loadFavorites());
     }
-    window.addEventListener("hashchange", changeRoute);
     window.addEventListener("storage", syncStorage);
-    return () => {
-      window.removeEventListener("hashchange", changeRoute);
-      window.removeEventListener("storage", syncStorage);
-    };
+    return () => window.removeEventListener("storage", syncStorage);
   }, []);
   useEffect(() => {
-    const titles = {
-      "": "Главная",
-      lecturers: "Лекторы",
-      courses: "Дисциплины",
-      partners: "Партнеры",
-      about: "О нас",
-      requests: "Мои записи",
-    };
-    document.title = `${titles[route.page] || "Страница не найдена"} — Учебная платформа`;
-    window.scrollTo({ top: 0, behavior: "instant" });
-    document.getElementById("main-content")?.focus({ preventScroll: true });
-  }, [route]);
+    setBooking(null);
+  }, [key]);
   function toggleFavorite(id) {
     const next = favorites.includes(id)
       ? favorites.filter((value) => value !== id)
@@ -97,98 +88,36 @@ export default function App() {
     return true;
   }
   const shared = { favorites, onFavorite: toggleFavorite, onBook: setBooking };
-  let content;
-  switch (route.page) {
-    case "":
-      content = <Home {...shared} />;
-      break;
-    case "lecturers":
-      content = route.id ? (
-        <TeacherDetails id={route.id} onBook={setBooking} />
-      ) : (
-        <Catalog key="teachers" {...shared} />
-      );
-      break;
-    case "courses":
-      content = route.id ? (
-        <CourseDetails id={route.id} onBook={setBooking} />
-      ) : (
-        <Catalog key="courses" type="courses" {...shared} />
-      );
-      break;
-    case "partners":
-      content = (
-        <>
-          <h1 className="sr-only">Партнеры</h1>
-          <Partners standalone />
-          <section className="company-banner">
-            <div>
-              <h2>Знания для вашей команды</h2>
-              <p>
-                Выберите преподавателя и оставьте пожелания к корпоративной
-                программе.
-              </p>
-            </div>
-            <a href="#/lecturers" className="button">
-              Выбрать эксперта
-            </a>
-          </section>
-        </>
-      );
-      break;
-    case "about":
-      content = (
-        <>
-          <h1 className="sr-only">О платформе</h1>
-          <About standalone />
-          <FAQ />
-        </>
-      );
-      break;
-    case "requests":
-      content = <Requests requests={requests} onRemove={removeRequest} />;
-      break;
-    default:
-      content = <NotFound />;
-  }
   return (
     <>
-      <a
-        href="#main-content"
-        className="skip-link"
-        onClick={(event) => {
-          event.preventDefault();
-          document.getElementById("main-content").focus();
-        }}
+      <Layout
+        requestCount={requests.length}
+        storageError={storageError}
+        onDismissError={() => setStorageError("")}
       >
-        Перейти к содержимому
-      </a>
-      <Header page={route.page} requestCount={requests.length} />
-      {storageError && (
-        <div className="container form-error" role="alert">
-          {storageError}
-          <button className="text-button" onClick={() => setStorageError("")}>
-            Закрыть
-          </button>
-        </div>
-      )}
-      <main id="main-content" tabIndex="-1" className="container">
-        {content}
-      </main>
-      <footer className="footer container">
-        <div>
-          <a className="footer-brand" href="#/">
-            Учебная платформа
-          </a>
-          <p>Знания, которые работают.</p>
-        </div>
-        <div className="footer-links">
-          <a href="#/lecturers">Преподаватели</a>
-          <a href="#/courses">Дисциплины</a>
-          <a href="#/about">О платформе</a>
-          <a href="#/requests">Мои записи</a>
-        </div>        
-      </footer>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              legacyPath ? <Navigate to={legacyPath} replace /> : <HomePage {...shared} />
+            }
+          />
+          <Route path="/lecturers" element={<LecturersPage {...shared} />} />
+          <Route
+            path="/lecturers/:id"
+            element={<LecturerDetailPage onBook={setBooking} />}
+          />
+          <Route path="/courses" element={<Catalog type="courses" {...shared} />} />
+          <Route path="/courses/:id" element={<CourseDetails onBook={setBooking} />} />
+          <Route path="/partners" element={<PartnersPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route
+            path="/requests"
+            element={<Requests requests={requests} onRemove={removeRequest} />}
+          />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Layout>
       {booking && (
         <BookingDialog
           selection={booking}

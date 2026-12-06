@@ -690,6 +690,9 @@ input[type="radio"] {
 }
 .breadcrumb {
   display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--blue);
   font-size: 0.875rem;
   text-decoration: underline;
