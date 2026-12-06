@@ -3,6 +3,8 @@ import { Portrait } from "./UI.jsx";
 
 /** teacher: ФИО, образование, стаж, учёная степень, дисциплины и тарифы. */
 export default function TeacherCard({ teacher, favorite, onFavorite, onBook }) {
+  if (import.meta.env.DEV) console.log("Рендер карточки: " + teacher.name);
+
   return (
     <article className="teacher-card">
       <a
