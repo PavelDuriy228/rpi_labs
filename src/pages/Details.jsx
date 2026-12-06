@@ -1,5 +1,6 @@
 import { teachers, courses, money, years } from "../lib/catalog.js";
 import { Portrait, EmptyState, SectionHeading } from "../components/UI.jsx";
+import { Tabs, Tab, Panel } from "../components/Tabs.jsx";
 
 export function TeacherDetails({ id, onBook }) {
   const teacher = teachers.find((value) => value.id === id);
@@ -44,45 +45,68 @@ export function TeacherDetails({ id, onBook }) {
           </button>
         </div>
       </section>
-      <section className="section">
-        <SectionHeading
-          label="Выберите, что интересно вам"
-          title="Дисциплины и программы"
-        />
-        <div className="programs">
-          {teacher.courses.map((course) => (
-            <details className="program" key={course.id}>
-              <summary>
-                <span>
-                  {course.title}
-                  <small>10 тем</small>
-                </span>
-              </summary>
-              <p>{course.description}</p>
-              <ol className="topic-list">
-                {course.topics.map((topic) => (
-                  <li key={topic}>{topic}</li>
-                ))}
-              </ol>
-              <div className="program-actions">
-                <a href={`#/courses/${course.id}`} className="text-link">
-                  Страница дисциплины
-                </a>
-                <button
-                  className="button secondary"
-                  onClick={() =>
-                    onBook({ teacherId: teacher.id, courseId: course.id })
-                  }
-                >
-                  Выбрать дисциплину
-                </button>
-              </div>
-            </details>
-          ))}
+      <Tabs key={teacher.id} defaultValue="courses">
+        <div className="tab-list" role="tablist" aria-label="Информация о лекторе">
+          <Tab value="courses">Курсы</Tab>
+          <Tab value="tariffs">Тарифы</Tab>
+          <Tab value="contacts">Контакты</Tab>
         </div>
-      </section>
-      <Tariffs teacher={teacher} onBook={onBook} />
+        <Panel value="courses">
+          <TeacherCourses teacher={teacher} onBook={onBook} />
+        </Panel>
+        <Panel value="tariffs">
+          <Tariffs teacher={teacher} onBook={onBook} />
+        </Panel>
+        <Panel value="contacts">
+          <section className="section">
+            <SectionHeading title="Контакты" />
+            <p className="muted">Телефон и email лектора не опубликованы.</p>
+          </section>
+        </Panel>
+      </Tabs>
     </div>
+  );
+}
+
+function TeacherCourses({ teacher, onBook }) {
+  return (
+    <section className="section">
+      <SectionHeading
+        label="Выберите, что интересно вам"
+        title="Дисциплины и программы"
+      />
+      <div className="programs">
+        {teacher.courses.map((course) => (
+          <details className="program" key={course.id}>
+            <summary>
+              <span>
+                {course.title}
+                <small>10 тем</small>
+              </span>
+            </summary>
+            <p>{course.description}</p>
+            <ol className="topic-list">
+              {course.topics.map((topic) => (
+                <li key={topic}>{topic}</li>
+              ))}
+            </ol>
+            <div className="program-actions">
+              <a href={`#/courses/${course.id}`} className="text-link">
+                Страница дисциплины
+              </a>
+              <button
+                className="button secondary"
+                onClick={() =>
+                  onBook({ teacherId: teacher.id, courseId: course.id })
+                }
+              >
+                Выбрать дисциплину
+              </button>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }
 
